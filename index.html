@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Solo Leveling Clicker</title>
+  <style>
+    :root {
+      --bg-main: #0B0D14;
+      --bg-panel: #141824;
+      --bg-card: #1B2030;
+      --accent-purple: #6C5CE7;
+      --accent-cyan: #00E5FF;
+      --accent-gold: #FFD166;
+      --text-main: #F3F5FA;
+      --text-muted: #9AA3B8;
+      --border: #283047;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-main);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      touch-action: manipulation;
+      overflow-x: hidden;
+    }
+    .app {
+      max-width: 640px;
+      margin: 0 auto;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 10px;
+      gap: 10px;
+    }
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      color: var(--accent-cyan);
+      font-size: 15px;
+    }
+    .stats-strip {
+      display: flex;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--text-muted);
+      flex-wrap: wrap;
+    }
+    .stats-strip strong { color: var(--text-main); }
+    .arena {
+      position: relative;
+      background: linear-gradient(180deg, #121624 0%, #0B0D14 100%);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .zone-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      gap: 6px;
+    }
+    .hp-wrap {
+      width: 100%;
+      height: 14px;
+      background: #090B10;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .hp-bar {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #E53935, #FF7043);
+      transition: width 0.1s linear;
+    }
+    canvas {
+      width: 100%;
+      height: 290px;
+      display: block;
+      border-radius: 12px;
+      background: #090C14;
+      border: 1px solid #22293D;
+      cursor: pointer;
+    }
+    .tap-btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent-purple), #4B3FD6);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 18px rgba(108, 92, 231, 0.35);
+    }
+    .tap-btn:active { transform: scale(0.99); }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .tab-btn {
+      padding: 9px 6px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-panel);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: rgba(108, 92, 231, 0.22);
+      border-color: var(--accent-purple);
+      color: var(--text-main);
+    }
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 190px;
+    }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .btn {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: none;
+      background: var(--accent-purple);
+      color: #fff;
+      font-weight: 600;
+      font-size: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn.cyan { background: #0097A7; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .muted { color: var(--text-muted); font-size: 12px; }
+    textarea {
+      width: 100%;
+      min-height: 76px;
+      background: #0A0D14;
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="top-bar">
+      <div class="brand">SOLO LEVELING CLICKER</div>
+      <div class="stats-strip">
+        <span>Золото: <strong id="goldDisp">0</strong></span>
+        <span>Осколки: <strong id="shardsDisp">0</strong></span>
+        <span>Клик: <strong id="clickDisp">0</strong></span>
+        <span>DPS: <strong id="dpsDisp">0</strong></span>
+      </div>
+    </div>
+
+    <div class="arena">
+      <div class="zone-header">
+        <strong id="zoneTitle">Зона 1/39: Стартовые земли</strong>
+        <span id="enemyTag" class="muted">Моб 1/10</span>
+      </div>
+      <div class="hp-wrap"><div id="hpBar" class="hp-bar"></div></div>
+      <div class="zone-header">
+        <span id="hpText" class="muted">HP: 0 / 0</span>
+        <span id="bossTimer" style="color: var(--accent-gold); font-weight: 700;"></span>
+      </div>
+      <canvas id="gameCanvas" width="600" height="290"></canvas>
+      <button id="attackBtn" class="tap-btn">УДАР КЛИНКОМ</button>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="upgrades">Прокачка</button>
+      <button class="tab-btn" data-tab="zones">Локации и Босс</button>
+      <button class="tab-btn" data-tab="save">Сейв и Буст</button>
+    </div>
+
+    <div id="tabContent" class="panel"></div>
+  </div>
+
+  <script>
+    const SUFFIXES = ["", "K", "M", "B", "T", "Qa", "Qi", "Sx", "Sp", "Oc", "No", "Dc"];
+    function fmt(n) {
+      if (!isFinite(n) || isNaN(n)) return "0";
+      if (n < 1000) return Math.floor(n).toString();
+      const tier = Math.min(Math.floor(Math.log10(n) / 3), SUFFIXES.length - 1);
+      const scale = Math.pow(10, tier * 3);
+      return (n / scale).toFixed(2) + SUFFIXES[tier];
+    }
+
+    const ZONES = Array.from({ length: 39 }, (_, idx) => {
+      const z = idx + 1;
+      let name = `Сектор теней ${z}`;
+      if (z === 1) name = "Стартовые земли";
+      else if (z === 15) name = "Заброшенная фабрика";
+      else if (z === 19) name = "Ледяные пустоши";
+      else if (z === 28) name = "Обитель демонов";
+      else if (z === 39) name = "Королевские земли";
+      const isWall = [5, 10, 15, 20, 25, 30, 35, 39].includes(z);
+      return { z, name, isWall };
+    });
+
+    const state = {
+      gold: 100,
+      shards: 10,
+      zone: 1,
+      mobIndex: 1,
+      isBossMode: false,
+      bossTimer: 25,
+      weaponLv: 1,
+      auraLv: 1,
+      boostMult: 1,
+      boostTimer: 0,
+      activeTab: "upgrades",
+      lastTick: Date.now(),
+      lastSave: Date.now(),
+      enemyHp: 0,
+      enemyMaxHp: 0
+    };
+
+    const particles = [];
+    const popups = [];
+    let shake = 0;
+    let slashAnim = 0;
+
+    function mobHpFormula(z, i, isBoss) {
+      const base = 120 * Math.pow(3.85, z - 1) * (1 + 0.25 * i);
+      return isBoss ? base * 45 : base;
+    }
+
+    function armorFactor(rawDmg, zone) {
+      const zObj = ZONES[zone - 1];
+      if (!zObj || !zObj.isWall) return rawDmg;
+      const armor = Math.pow(3.85, zone - 1) * 450;
+      return (rawDmg * rawDmg) / (rawDmg + armor);
+    }
+
+    function getClickDamage() {
+      const weaponBase = 25 * (1 + 0.18 * state.weaponLv);
+      const auraMult = 1 + (state.auraLv - 1) * 0.25;
+      const raw = weaponBase * auraMult * state.boostMult;
+      return armorFactor(raw, state.zone);
+    }
+
+    function getDps() {
+      return getClickDamage() * 2.4 * 0.65;
+    }
+
+    function spawnEnemy(fullHeal = true) {
+      const maxHp = mobHpFormula(state.zone, state.isBossMode ? 10 : state.mobIndex, state.isBossMode);
+      state.enemyMaxHp = maxHp;
+      if (fullHeal || state.enemyHp <= 0 || state.enemyHp > maxHp) {
+        state.enemyHp = maxHp;
+      }
+      if (state.isBossMode) state.bossTimer = 25;
+    }
+
+    function addPopup(x, y, text, color) {
+      popups.push({ x, y, vy: -1.4, text, color, life: 42 });
+    }
+
+    function addSparks(x, y, color, count = 10) {
+      for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 1.5 + Math.random() * 4.5;
+        particles.push({
+          x, y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          color,
+          life: 24 + Math.random() * 14
+        });
+      }
+    }
+
+    function dealDamage(dmg, isCrit = false, x = 410, y = 145) {
+      const finalDmg = Math.max(1, dmg);
+      state.enemyHp -= finalDmg;
+      slashAnim = 1;
+      shake = isCrit ? 5 : 2.5;
+      addSparks(x, y, isCrit ? "#FFD166" : "#00E5FF", isCrit ? 16 : 8);
+      addPopup(x + (Math.random() * 24 - 12), y - 10, (isCrit ? "CRIT " : "") + fmt(finalDmg), isCrit ? "#FFD166" : "#FFFFFF");
+
+      if (state.enemyHp <= 0) {
+        const rewardGold = Math.max(15, Math.floor(state.enemyMaxHp * 0.12));
+        const rewardShards = state.isBossMode ? 8 + Math.floor(state.zone / 3) : 1;
+        state.gold += rewardGold;
+        state.shards += rewardShards;
+
+        if (state.isBossMode) {
+          state.isBossMode = false;
+          state.mobIndex = 1;
+          if (state.zone < 39) state.zone += 1;
+        } else {
+          if (state.mobIndex < 10) state.mobIndex += 1;
+        }
+        spawnEnemy(true);
+      }
+    }
+
+    function handleAttack(clientX, clientY) {
+      const canvas = document.getElementById("gameCanvas");
+      const rect = canvas.getBoundingClientRect();
+      const x = clientX ? ((clientX - rect.left) / rect.width) * canvas.width : 400;
+      const y = clientY ? ((clientY - rect.top) / rect.height) * canvas.height : 145;
+      const isCrit = Math.random() < 0.2;
+      const dmg = getClickDamage() * (isCrit ? 2.5 : 1);
+      dealDamage(dmg, isCrit, x, y);
+    }
+
+    function renderTab() {
+      const box = document.getElementById("tabContent");
+      if (state.activeTab === "upgrades") {
+        const wCost = Math.floor(80 * Math.pow(1.42, state.weaponLv - 1));
+        const aCost = Math.floor(10 * Math.pow(1.55, state.auraLv - 1));
+        box.innerHTML = `
+          <div class="card">
+            <div>
+              <div><strong>Заточка клинка (Ур. ${state.weaponLv})</strong></div>
+              <div class="muted">Базовый урон клинка растёт на +18% за уровень</div>
+            </div>
+            <button class="btn" id="upWeaponBtn" ${state.gold < wCost ? "disabled" : ""}>${fmt(wCost)} зол.</button>
+          </div>
+          <div class="card">
+            <div>
+              <div><strong>Аура Монарха (Ур. ${state.auraLv}/15)</strong></div>
+              <div class="muted">Усиливает весь исходящий урон</div>
+            </div>
+            <button class="btn cyan" id="upAuraBtn" ${state.shards < aCost || state.auraLv >= 15 ? "disabled" : ""}>${state.auraLv >= 15 ? "МАКС" : fmt(aCost) + " оск."}</button>
+          </div>
+        `;
+        const wBtn = document.getElementById("upWeaponBtn");
+        if (wBtn) wBtn.onclick = () => {
+          if (state.gold >= wCost) { state.gold -= wCost; state.weaponLv += 1; renderTab(); }
+        };
+        const aBtn = document.getElementById("upAuraBtn");
+        if (aBtn) aBtn.onclick = () => {
+          if (state.shards >= aCost && state.auraLv < 15) {
+            state.shards -= aCost;
+            if (Math.random() < 0.75) state.auraLv += 1;
+            renderTab();
+          }
+        };
+      } else if (state.activeTab === "zones") {
+        const curZone = ZONES[state.zone - 1];
+        box.innerHTML = `
+          <div class="card">
+            <div>
+              <div><strong>Текущая зона: ${curZone.z}. ${curZone.name}</strong></div>
+              <div class="muted">${curZone.isWall ? "Стена прогрессии: активна броня босса" : "Стандартная зона охоты"}</div>
+            </div>
+            <button class="btn cyan" id="bossBtn">${state.isBossMode ? "Идёт бой с боссом" : "Вызвать босса (25с)"}</button>
+          </div>
+          <div class="card">
+            <div>
+              <div><strong>Быстрый переход по открытым зонам</strong></div>
+              <div class="muted">Доступны зоны с 1 по ${state.zone}</div>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button class="btn" id="prevZoneBtn" ${state.zone <= 1 ? "disabled" : ""}>-1</button>
+              <button class="btn" id="nextZoneBtn" ${state.zone >= 39 ? "disabled" : ""}>+1</button>
+            </div>
+          </div>
+        `;
+        const bBtn = document.getElementById("bossBtn");
+        if (bBtn) bBtn.onclick = () => { state.isBossMode = true; spawnEnemy(true); renderTab(); };
+        const pBtn = document.getElementById("prevZoneBtn");
+        if (pBtn) pBtn.onclick = () => { state.zone = Math.max(1, state.zone - 1); state.isBossMode = false; state.mobIndex = 1; spawnEnemy(true); renderTab(); };
+        const nBtn = document.getElementById("nextZoneBtn");
+        if (nBtn) nBtn.onclick = () => { state.zone = Math.min(39, state.zone + 1); state.isBossMode = false; state.mobIndex = 1; spawnEnemy(true); renderTab(); };
+      } else {
+        const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
+        box.innerHTML = `
+          <div class="card">
+            <div>
+              <div><strong>Бустер урона x3 (30 сек)</strong></div>
+              <div class="muted">Осталось: ${Math.ceil(state.boostTimer)} сек.</div>
+            </div>
+            <button class="btn cyan" id="boostBtn">Активировать x3</button>
+          </div>
+          <div class="muted">Экспорт / Импорт сохранения (Base64):</div>
+          <textarea id="saveBox">${b64}</textarea>
+          <div style="display:flex; gap:8px;">
+            <button class="btn" id="importBtn">Загрузить код</button>
+            <button class="btn cyan" id="resetBtn">Сброс</button>
+          </div>
+        `;
+        document.getElementById("boostBtn").onclick = () => { state.boostMult = 3; state.boostTimer = 30; renderTab(); };
+        document.getElementById("importBtn").onclick = () => {
+          try {
+            const raw = document.getElementById("saveBox").value.trim();
+            const parsed = JSON.parse(decodeURIComponent(escape(atob(raw))));
+            Object.assign(state, parsed);
+            spawnEnemy(false);
+            renderTab();
+          } catch (e) { alert("Некорректный код сохранения"); }
+        };
+        document.getElementById("resetBtn").onclick = () => {
+          localStorage.removeItem("sl_clicker_save");
+          location.reload();
+        };
+      }
+    }
+
+    function drawScene() {
+      const canvas = document.getElementById("gameCanvas");
+      const ctx = canvas.getContext("2d");
+      ctx.save();
+      if (shake > 0.2) {
+        ctx.translate((Math.random() - 0.5) * shake * 2, (Math.random() - 0.5) * shake * 2);
+        shake *= 0.82;
+      }
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Магический круг под охотником
+      ctx.save();
+      ctx.translate(155, 225);
+      ctx.rotate(Date.now() * 0.0012);
+      ctx.strokeStyle = "#6C5CE7";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, 56, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      // Охотник и клинок
+      ctx.fillStyle = "#1E2538";
+      ctx.fillRect(138, 130, 34, 72);
+      ctx.fillStyle = "#00E5FF";
+      ctx.beginPath();
+      ctx.arc(155, 114, 15, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Клинок
+      ctx.save();
+      ctx.translate(175, 152);
+      ctx.rotate(slashAnim > 0 ? -0.9 : -0.35);
+      ctx.strokeStyle = "#00E5FF";
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(54, -22);
+      ctx.stroke();
+      ctx.restore();
+      if (slashAnim > 0) slashAnim = Math.max(0, slashAnim - 0.14);
+
+      // Моб или Босс
+      const ex = 420;
+      const ey = 165;
+      const radius = state.isBossMode ? 58 : 40;
+      ctx.fillStyle = state.isBossMode ? "#9C27B0" : "#263248";
+      ctx.beginPath();
+      ctx.arc(ex, ey, radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = state.isBossMode ? "#FF5252" : "#00E5FF";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      // Частицы
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.life -= 1;
+        ctx.fillStyle = p.color;
+        ctx.fillRect(p.x, p.y, 4, 4);
+        if (p.life <= 0) particles.splice(i, 1);
+      }
+
+      // Всплывающий урон
+      ctx.font = "bold 16px sans-serif";
+      for (let i = popups.length - 1; i >= 0; i--) {
+        const u = popups[i];
+        u.y += u.vy;
+        u.life -= 1;
+        ctx.fillStyle = u.color;
+        ctx.fillText(u.text, u.x, u.y);
+        if (u.life <= 0) popups.splice(i, 1);
+      }
+
+      ctx.restore();
+    }
+
+    function updateUi() {
+      const zObj = ZONES[state.zone - 1];
+      document.getElementById("goldDisp").textContent = fmt(state.gold);
+      document.getElementById("shardsDisp").textContent = fmt(state.shards);
+      document.getElementById("clickDisp").textContent = fmt(getClickDamage());
+      document.getElementById("dpsDisp").textContent = fmt(getDps());
+      document.getElementById("zoneTitle").textContent = `Зона ${zObj.z}/39: ${zObj.name}`;
+      document.getElementById("enemyTag").textContent = state.isBossMode ? "БОСС ЛОКАЦИИ" : `Моб ${state.mobIndex}/10`;
+      const pct = Math.max(0, Math.min(100, (state.enemyHp / Math.max(1, state.enemyMaxHp)) * 100));
+      document.getElementById("hpBar").style.width = pct + "%";
+      document.getElementById("hpText").textContent = `HP: ${fmt(Math.max(0, state.enemyHp))} / ${fmt(state.enemyMaxHp)}`;
+      document.getElementById("bossTimer").textContent = state.isBossMode ? `Таймер: ${Math.ceil(state.bossTimer)}с` : "";
+    }
+
+    function loop() {
+      const now = Date.now();
+      const dt = Math.min(1, (now - state.lastTick) / 1000);
+      state.lastTick = now;
+
+      if (state.boostTimer > 0) {
+        state.boostTimer = Math.max(0, state.boostTimer - dt);
+        if (state.boostTimer === 0) state.boostMult = 1;
+      }
+
+      if (state.isBossMode) {
+        state.bossTimer -= dt;
+        const regen = state.enemyMaxHp * 0.015 * dt;
+        state.enemyHp = Math.min(state.enemyMaxHp, state.enemyHp + regen);
+        if (state.bossTimer <= 0) {
+          state.isBossMode = false;
+          state.mobIndex = 1;
+          spawnEnemy(true);
+        }
+      }
+
+      dealDamage(getDps() * dt, false, 420, 165);
+      drawScene();
+      updateUi();
+
+      if (now - state.lastSave > 10000) {
+        state.lastSave = now;
+        localStorage.setItem("sl_clicker_save", JSON.stringify(state));
+      }
+      requestAnimationFrame(loop);
+    }
+
+    (function init() {
+      try {
+        const saved = localStorage.getItem("sl_clicker_save");
+        if (saved) Object.assign(state, JSON.parse(saved));
+      } catch (e) {}
+      spawnEnemy(false);
+      renderTab();
+
+      document.getElementById("attackBtn").addEventListener("pointerdown", (e) => handleAttack(e.clientX, e.clientY));
+      document.getElementById("gameCanvas").addEventListener("pointerdown", (e) => handleAttack(e.clientX, e.clientY));
+
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.activeTab = btn.dataset.tab;
+          renderTab();
+        });
+      });
+
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+                         </html>
+                         
